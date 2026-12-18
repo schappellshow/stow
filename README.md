@@ -26,7 +26,7 @@ idempotent — re-run it after every pull.
 ```
 ~/stow/
 ├── app-configs/     # ~/.config — kitty, ghostty, micro, espanso, fastfetch
-├── local/           # ~/.local — update.sh, .desktop entries
+├── local/           # ~/.local — budget, update.sh, .desktop entries
 ├── pictures/        # ~/Pictures — wallpapers, OM logos
 ├── shell/           # .bashrc, .zshrc, .bash_profile
 ├── zsh/             # Oh-My-Zsh customizations
@@ -58,6 +58,33 @@ stow --simulate --verbose <package>   # dry run
 ```
 
 Everything is symlinked, so edits in the repo are live immediately.
+
+## Budget upload command
+
+The `local` package includes `budget`, which uploads
+`~/Documents/Budget_2026.xlsx` to `/my-files/Budget_2026.xlsx` in Proton Drive.
+It updates the existing file as a new revision, preserving previous revisions.
+Identical content is skipped. Save the workbook before running the command.
+
+On another machine:
+
+1. Install the Proton Drive CLI that provides the `proton-drive` command
+   (with `filesystem upload --file-conflict-strategy create-new-revision`
+   support), and make sure it is on `PATH`.
+2. Authenticate on that machine with `proton-drive auth login`.
+3. Pull this repository and deploy the script:
+
+   ```bash
+   git -C ~/stow pull
+   stow --dir="$HOME/stow" --target="$HOME" -R local
+   ```
+
+4. Ensure `~/.local/bin` is on `PATH` and the workbook exists at
+   `~/Documents/Budget_2026.xlsx`, then run `budget`.
+
+If Stow reports a conflict with an existing `~/.local/bin/budget`, move that
+file aside first and repeat the Stow command. The workbook and Proton
+credentials are not included in this repository.
 
 ## Notes
 

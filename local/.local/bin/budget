@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_file="$HOME/Documents/Budget_2026.xlsx"
+
+if (( $# > 0 )); then
+    printf 'Usage: budget\nUploads ~/Documents/Budget_2026.xlsx to Proton Drive.\n' >&2
+    exit 2
+fi
+
+if [[ ! -f "$source_file" || ! -r "$source_file" ]]; then
+    printf 'Error: workbook is missing or unreadable: %s\n' "$source_file" >&2
+    exit 1
+fi
+
+if ! proton_cli="$(command -v proton-drive)"; then
+    printf 'Error: proton-drive is not on PATH. Install the CLI and run: proton-drive auth login\n' >&2
+    exit 1
+fi
+
+printf 'Uploading %s to Proton Drive...\n' "$source_file"
+"$proton_cli" filesystem upload \
+    --file-conflict-strategy create-new-revision \
+    "$source_file" /my-files
+printf 'Budget upload completed successfully.\n'
